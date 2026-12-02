@@ -1,0 +1,289 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#080c1c">
+    <title>Neon Arcade | Tetris · Flappy Bird · Snake · Racer</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="arcade.css">
+</head>
+<body>
+
+<div id="arcadeApp" class="arcade-app">
+
+    <!-- ================= GAME SELECTION MENU ================= -->
+
+    <section id="menuView" class="arcade-view is-active" aria-label="Game selection">
+        <div class="arcade-menu">
+
+            <div class="arcade-menu-head">
+                <h1 class="arcade-title">NEON ARCADE</h1>
+                <p class="arcade-subtitle">FOUR GAMES · ONE NEON UNIVERSE</p>
+            </div>
+
+            <div class="arcade-grid">
+
+                <article class="arcade-card arcade-card--tetris">
+                    <div class="arcade-card-icon">
+                        <svg viewBox="0 0 64 64" aria-hidden="true">
+                            <rect x="7" y="7" width="22" height="22" rx="4" fill="#00eaff"/>
+                            <rect x="32" y="7" width="22" height="22" rx="4" fill="#2979ff"/>
+                            <rect x="7" y="32" width="22" height="22" rx="4" fill="#a855f7"/>
+                            <rect x="32" y="32" width="22" height="22" rx="4" fill="#ff36d1"/>
+                        </svg>
+                    </div>
+                    <h2 class="arcade-card-title">TETRIS</h2>
+                    <p class="arcade-card-desc">The original neon edition. Stack blocks, clear lines and chase the high score.</p>
+                    <button type="button" class="arcade-play-btn" data-game="tetris">▶ PLAY</button>
+                </article>
+
+                <article class="arcade-card arcade-card--flappy">
+                    <div class="arcade-card-icon">
+                        <svg viewBox="0 0 64 64" aria-hidden="true">
+                            <rect x="4" y="12" width="9" height="40" rx="3" fill="#00e676"/>
+                            <rect x="0" y="12" width="17" height="7" rx="2" fill="#00e676"/>
+                            <circle cx="37" cy="32" r="13" fill="#ffc857"/>
+                            <path d="M28 28 q-9 3 -2 10 q7 3 12 -3 z" fill="#ff8c00"/>
+                            <circle cx="42" cy="27" r="3" fill="#08101f"/>
+                            <path d="M49 31 l9 4 l-9 5 z" fill="#ff6b35"/>
+                        </svg>
+                    </div>
+                    <h2 class="arcade-card-title">FLAPPY BIRD</h2>
+                    <p class="arcade-card-desc">Flap through glowing pipe gaps. One mistimed tap and it is over.</p>
+                    <button type="button" class="arcade-play-btn" data-game="flappy">▶ PLAY</button>
+                </article>
+
+                <article class="arcade-card arcade-card--snake">
+                    <div class="arcade-card-icon">
+                        <svg viewBox="0 0 64 64" aria-hidden="true">
+                            <path d="M13 48 h18 a8 8 0 0 0 0 -16 h-7 a8 8 0 0 1 0 -16 h20"
+                                  fill="none" stroke="#00e676" stroke-width="8"
+                                  stroke-linecap="round" stroke-linejoin="round"/>
+                            <circle cx="42" cy="16" r="2.6" fill="#031018"/>
+                            <circle cx="51" cy="45" r="6.5" fill="#ff36d1"/>
+                        </svg>
+                    </div>
+                    <h2 class="arcade-card-title">SNAKE</h2>
+                    <p class="arcade-card-desc">Eat, grow and survive. Avoid the walls and never bite your own tail.</p>
+                    <button type="button" class="arcade-play-btn" data-game="snake">▶ PLAY</button>
+                </article>
+
+                <article class="arcade-card arcade-card--racer">
+                    <div class="arcade-card-icon">
+                        <svg viewBox="0 0 64 64" aria-hidden="true">
+                            <rect x="16" y="9" width="32" height="45" rx="9" fill="#ff36d1"/>
+                            <rect x="22" y="17" width="20" height="12" rx="4" fill="#0a1230"/>
+                            <rect x="9" y="19" width="6" height="15" rx="2" fill="#7c3aed"/>
+                            <rect x="49" y="19" width="6" height="15" rx="2" fill="#7c3aed"/>
+                            <rect x="23" y="36" width="18" height="7" rx="3" fill="#08101f" opacity="0.75"/>
+                            <rect x="20" y="53" width="8" height="6" rx="2" fill="#00eaff"/>
+                            <rect x="36" y="53" width="8" height="6" rx="2" fill="#00eaff"/>
+                        </svg>
+                    </div>
+                    <h2 class="arcade-card-title">CAR RACING</h2>
+                    <p class="arcade-card-desc">Weave through three neon lanes and outrun everything on the road.</p>
+                    <button type="button" class="arcade-play-btn" data-game="racer">▶ PLAY</button>
+                </article>
+
+            </div>
+
+            <p class="arcade-menu-foot">USE ARROW KEYS · WASD · SPACE · TOUCH CONTROLS</p>
+
+        </div>
+    </section>
+
+    <!-- ================= ORIGINAL TETRIS (UNCHANGED) ================= -->
+
+    <section id="tetrisView" class="arcade-view arcade-view--tetris" aria-label="Tetris">
+        <div class="game-container">
+
+            <button type="button" class="arcade-back-btn" data-menu>
+                ← <span class="arcade-back-label">MENU</span>
+            </button>
+
+            <header>
+                <h1>TETRIS</h1>
+                <p>NEON ARCADE EDITION</p>
+            </header>
+
+            <main class="game-layout">
+
+                <section class="game-board">
+                    <canvas id="gameCanvas" width="300" height="600"></canvas>
+                </section>
+
+                <aside class="sidebar">
+
+                    <div class="panel">
+                        <h3>SCORE</h3>
+                        <p id="score">0</p>
+                    </div>
+
+                    <div class="panel">
+                        <h3>HIGH SCORE</h3>
+                        <p id="highScore">0</p>
+                    </div>
+
+                    <div class="panel">
+                        <h3>LEVEL</h3>
+                        <p id="level">1</p>
+                    </div>
+
+                    <div class="panel">
+                        <h3>LINES</h3>
+                        <p id="lines">0</p>
+                    </div>
+
+                    <div class="panel preview-panel">
+                        <h3>NEXT BLOCK</h3>
+                        <canvas id="nextCanvas" width="120" height="100"></canvas>
+                    </div>
+
+                    <div class="panel preview-panel">
+                        <h3>HOLD (SHIFT / C)</h3>
+                        <canvas id="holdCanvas" width="120" height="100"></canvas>
+                    </div>
+
+                    <button id="startBtn">▶ START GAME</button>
+                    <button id="pauseBtn">Ⅱ PAUSE</button>
+
+                </aside>
+
+            </main>
+
+
+            <p id="message">PRESS START GAME TO BEGIN!</p>
+
+        </div>
+    </section>
+
+    <!-- ================= FLAPPY BIRD ================= -->
+
+    <section id="flappyView" class="arcade-view" aria-label="Flappy Bird">
+        <div class="arcade-game-shell arcade-game-shell--flappy">
+
+            <div class="arcade-game-head">
+                <button type="button" class="arcade-back-btn" data-menu>
+                    ← <span class="arcade-back-label">MENU</span>
+                </button>
+                <h2 class="arcade-game-title">FLAPPY BIRD</h2>
+                <div class="arcade-stats">
+                    <span class="arcade-stat">SCORE <b id="flappyScore">0</b></span>
+                    <span class="arcade-stat">BEST <b id="flappyBest">0</b></span>
+                </div>
+            </div>
+
+            <div class="arcade-stage arcade-stage--flappy">
+                <canvas id="flappyCanvas" width="400" height="600"></canvas>
+
+                <div class="arcade-overlay is-visible" id="flappyOverlay">
+                    <p class="arcade-overlay-kicker">NEON ARCADE</p>
+                    <h3 class="arcade-overlay-title" id="flappyOverlayTitle">FLAPPY BIRD</h3>
+                    <p class="arcade-overlay-text" id="flappyOverlayText">Tap, click or press SPACE to flap.
+Dodge the glowing pipes and survive.</p>
+                    <p class="arcade-final" id="flappyFinalScore" hidden>SCORE 0</p>
+                    <button type="button" class="arcade-action-btn" id="flappyStartBtn">▶ START GAME</button>
+                </div>
+            </div>
+
+            <div class="arcade-touch-row arcade-touch-row--wide">
+                <button type="button" class="arcade-touch-btn" id="flappyFlapBtn">▲ FLAP</button>
+            </div>
+
+            <p class="arcade-hint">SPACE / CLICK / TAP TO FLAP · PASS EACH PIPE FOR +1</p>
+
+        </div>
+    </section>
+
+    <!-- ================= SNAKE ================= -->
+
+    <section id="snakeView" class="arcade-view" aria-label="Snake">
+        <div class="arcade-game-shell arcade-game-shell--snake">
+
+            <div class="arcade-game-head">
+                <button type="button" class="arcade-back-btn" data-menu>
+                    ← <span class="arcade-back-label">MENU</span>
+                </button>
+                <h2 class="arcade-game-title">SNAKE</h2>
+                <div class="arcade-stats">
+                    <span class="arcade-stat">SCORE <b id="snakeScore">0</b></span>
+                    <span class="arcade-stat">BEST <b id="snakeBest">0</b></span>
+                </div>
+            </div>
+
+            <div class="arcade-stage arcade-stage--snake">
+                <canvas id="snakeCanvas" width="480" height="480"></canvas>
+
+                <div class="arcade-overlay is-visible" id="snakeOverlay">
+                    <p class="arcade-overlay-kicker">NEON ARCADE</p>
+                    <h3 class="arcade-overlay-title" id="snakeOverlayTitle">SNAKE</h3>
+                    <p class="arcade-overlay-text" id="snakeOverlayText">Steer with the arrow keys or WASD.
+Eat the neon fruit and grow — do not crash.</p>
+                    <p class="arcade-final" id="snakeFinalScore" hidden>SCORE 0</p>
+                    <button type="button" class="arcade-action-btn" id="snakeStartBtn">▶ START GAME</button>
+                </div>
+            </div>
+
+            <div class="arcade-dpad">
+                <button type="button" class="arcade-touch-btn" data-snake-dir="up" aria-label="Move up">▲</button>
+                <button type="button" class="arcade-touch-btn" data-snake-dir="left" aria-label="Move left">◀</button>
+                <button type="button" class="arcade-touch-btn" data-snake-dir="down" aria-label="Move down">▼</button>
+                <button type="button" class="arcade-touch-btn" data-snake-dir="right" aria-label="Move right">▶</button>
+            </div>
+
+            <p class="arcade-hint">ARROW KEYS / WASD TO STEER · EAT THE NEON FRUIT</p>
+
+        </div>
+    </section>
+
+    <!-- ================= CAR RACING / ROAD SURVIVAL ================= -->
+
+    <section id="racerView" class="arcade-view" aria-label="Car Racing">
+        <div class="arcade-game-shell arcade-game-shell--racer">
+
+            <div class="arcade-game-head">
+                <button type="button" class="arcade-back-btn" data-menu>
+                    ← <span class="arcade-back-label">MENU</span>
+                </button>
+                <h2 class="arcade-game-title">NEON RACER</h2>
+                <div class="arcade-stats">
+                    <span class="arcade-stat">SCORE <b id="racerScore">0</b></span>
+                    <span class="arcade-stat">DIST <b id="racerDistance">0</b></span>
+                    <span class="arcade-stat">BEST <b id="racerBest">0</b></span>
+                </div>
+            </div>
+
+            <div class="arcade-stage arcade-stage--racer">
+                <canvas id="racerCanvas" width="420" height="640"></canvas>
+
+                <div class="arcade-overlay is-visible" id="racerOverlay">
+                    <p class="arcade-overlay-kicker">NEON ARCADE</p>
+                    <h3 class="arcade-overlay-title" id="racerOverlayTitle">NEON RACER</h3>
+                    <p class="arcade-overlay-text" id="racerOverlayText">Switch lanes with ← → or A / D.
+Survive the traffic for as long as you can.</p>
+                    <p class="arcade-final" id="racerFinalScore" hidden>DISTANCE 0 m</p>
+                    <button type="button" class="arcade-action-btn" id="racerStartBtn">▶ START GAME</button>
+                </div>
+            </div>
+
+            <div class="arcade-touch-row arcade-steer">
+                <button type="button" class="arcade-touch-btn" id="racerLeftBtn" aria-label="Move left">◀ LEFT</button>
+                <button type="button" class="arcade-touch-btn" id="racerRightBtn" aria-label="Move right">RIGHT ▶</button>
+            </div>
+
+            <p class="arcade-hint">← → / A D TO SWITCH LANES · AVOID EVERY OBSTACLE</p>
+
+        </div>
+    </section>
+
+</div>
+
+<script src="arcade.js"></script>
+<script src="games/flappy.js"></script>
+<script src="games/snake.js"></script>
+<script src="games/racer.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
